@@ -16,7 +16,7 @@
 | Advanced Application Security | [Managed IP lists](https://developers.cloudflare.com/waf/tools/lists/managed-lists/) other than open proxies, or [request body inspection](https://developers.cloudflare.com/ruleset-engine/rules-language/fields/reference/http.request.body.raw/) |
 | Bot Management | [Bot scores and detection fields](https://developers.cloudflare.com/bots/plans/) on every targeted zone |
 | WAF Attack Score | [Numeric scoring](https://developers.cloudflare.com/waf/detections/attack-score/) enabled |
-| `$td_agentic_attack_ips` | A maintained [reported IP list](zone-rules.md#2-scanner-traffic) in the same account |
+| `$td_agentic_attack_ips` | A maintained [ThreatDefence IP list](reported-ips.md) in the same account |
 | Advanced Rate Limiting | [Host and other counter characteristics](https://developers.cloudflare.com/waf/rate-limiting-rules/) included in your contract |
 
 ## ThreatDefence
@@ -276,6 +276,8 @@ any(cf.bot_management.detection_ids[*] in {201326592 201326593 201326598 5033164
 | [Proxy networks](https://developers.cloudflare.com/bots/additional-configurations/detection-ids/additional-detections/) | `50331651` residential and similar commercial proxies |
 
 ## Rate limits
+
+On Free, choose [one zone rate limit for login, WordPress or recovery](zone-rules.md#login-rate-limit).
 
 **Enterprise with Advanced Rate Limiting · Log for at least seven days, including peak traffic.** These thresholds are starting points. Keep a separate counter per rule. For the Log pilot use a 60-second mitigation duration.
 

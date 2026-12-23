@@ -2,11 +2,13 @@
 
 Cloudflare WAF rules and setup guides to help limit attacks from ARTEX and other AI frameworks.
 
+**Recommended TLS baseline** · In **SSL/TLS → Edge Certificates**, enable [TLS 1.3](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/tls-13/). Set [Minimum TLS Version](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/minimum-tls/) to **1.3** after confirming all required browsers, apps and API clients support it. Keep **1.2** as the minimum if older clients still need access.
+
 ## Start with your plan
 
 | Plan | Rules to try |
 | --- | --- |
-| Free and above | [Two starter rules](zone-rules.md#install) use **2 of 5 Free custom rule slots**. The optional [login rate limit](zone-rules.md#login-rate-limit) uses a separate quota. |
+| Free and above | [Two starter rules](zone-rules.md#install) use **2 of 5 Free custom rule slots**. Choose [one separate rate limit](zone-rules.md#login-rate-limit) for login, WordPress or recovery. |
 | Pro and above | [Cloudflare Managed Ruleset and OWASP](security-settings.md#managed-waf) |
 | Business and above | [WAF attack score](zone-rules.md#waf-attack-score-class) and [extended scanner signatures](zone-rules.md#extended-artex-and-scanner-signatures) |
 | Enterprise | [IP intelligence](enterprise.md#ip-intelligence), [Bot Management detections](enterprise.md#bot-management) and [advanced rate limits](enterprise.md#rate-limits). Check [add-on requirements](enterprise.md#requirements). |
@@ -20,6 +22,7 @@ In [Security rules](https://dash.cloudflare.com/?to=/:account/:zone/security/sec
 - [Protect the origin](origin.md) with Cloudflare Tunnel or Authenticated Origin Pulls (AOP) and firewall restrictions.
 - [Configure managed WAF and bot controls](security-settings.md), including OWASP, Precursor, AI Labyrinth and AI crawler policies.
 - [Protect admin panels with Access](access.md) using email codes for up to 50 users free.
+- [Review IPs reported by ThreatDefence](reported-ips.md) with confidence levels, sources and review dates.
 - [Respond to an incident](incident-response.md) and roll back temporary changes.
 
 Personal project. No affiliation with Cloudflare. No warranty. Use at your own risk.

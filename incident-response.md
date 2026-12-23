@@ -13,6 +13,7 @@
 
 ## Limit disruption
 
+- Compare suspicious activity with [ThreatDefence’s reported IPs](reported-ips.md). Check the review date and corroborate the match in your own logs before acting.
 - Save the working configuration, rule order, scope and action. Assign an owner, review time and rollback criteria. Change one control at a time.
 - For a confirmed pattern, target only the affected host and routes with a [custom rule](zone-rules.md). For bursts on one path, consider a [zone rate limit](zone-rules.md#login-rate-limit). For repeated errors across paths, review [Enterprise counters](enterprise.md#rate-limits). Use Log first where available. Keep browser challenges away from machine clients.
 - For severe HTTP DDoS incidents only, consider [Under Attack mode](https://developers.cloudflare.com/fundamentals/reference/under-attack-mode/) as a last resort. For selected pages, use [Rules overview](https://dash.cloudflare.com/?to=/:account/:zone/rules/overview) → **Configuration Rules → I'm Under Attack**. The zone-wide switch is in **Overview → Quick Actions**. The interstitial can disrupt APIs, webhooks and single-page apps. Set a removal time.

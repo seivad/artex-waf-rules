@@ -79,7 +79,7 @@ or ((http.request.uri contains "eyJhbGciOiJub25lI"
 
 **Free and above · Managed Challenge · TD-05**
 
-Choose **one** version. This first version needs no account list.
+Choose **one** version. This first version needs no account list. For TD-06, review the [IP addresses reported by ThreatDefence](reported-ips.md) before expanding the list option below.
 
 ```text
 ((lower(http.user_agent) contains "fuzz faster u fool v2.1.0-dev"
@@ -166,17 +166,19 @@ ip.src.country ne "AU"
 
 ## Login rate limit
 
-**Free and above · Optional**. Use [Create rule → Rate limiting rules](https://developers.cloudflare.com/waf/rate-limiting-rules/create-zone-dashboard/). Free has one rate limiting rule, separate from its five custom rules. Choose a dedicated path and check for an existing limit first.
+**Free and above · Optional**. Use [Create rule → Rate limiting rules](https://developers.cloudflare.com/waf/rate-limiting-rules/create-zone-dashboard/). Free has one rate limiting rule, separate from its five custom rules. Check for an existing limit before using the slot.
 
-```text
-http.request.uri.path eq "/login"
-```
+**Choose one per Free zone.** In the dashboard, set **URI Path → equals** to the actual path, or use the corresponding expression. Count by **IP** over **10 seconds**. The thresholds below are illustrative. Adjust them to your traffic before enabling **Block** for **10 seconds**.
 
-| Count by | Example threshold | Action | Duration |
-| --- | --- | --- | --- |
-| IP | 20 requests in 10 seconds | Block | 10 seconds |
+| Use case | Match expression | Example requests per IP in 10 seconds |
+| --- | --- | ---: |
+| Application login | `http.request.uri.path eq "/login"` | 20 |
+| WordPress sign-in | `http.request.uri.path eq "/wp-login.php"` | 20 |
+| Dedicated account recovery endpoint | `http.request.uri.path eq "/forgot-password"` | 10 |
 
-This example counts **all** requests to that exact path across proxied hostnames in the zone, including successful logins and page loads. Skip it if unrelated apps share the path. Choose a threshold above healthy peaks, including offices and mobile users sharing an IP. Watch for legitimate 429 responses and disable the rule if sign-ins suffer.
+Use the recovery example only if the application handles recovery on its own path. Keep per-account and per-recipient limits in the application. For WordPress, the same path may also handle registration and password resets.
+
+Each example counts **all** requests to that exact path across proxied hostnames in the zone, including successful logins and page loads. Skip it if unrelated apps share the path. Choose a threshold above healthy peaks, including offices and mobile users sharing an IP. Watch for legitimate 429 responses and disable the rule if sign-ins suffer.
 
 [Plan options](https://developers.cloudflare.com/waf/rate-limiting-rules/) include hostname matching on Pro and above. Business and above can also match the method and count specific response codes. Confirm how your app signals failure before using response counters. See [Enterprise examples](enterprise.md#rate-limits) for separate login, recovery and API limits.
 
