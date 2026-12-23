@@ -225,6 +225,17 @@ or ( any(cf.bot_management.detection_ids[*] eq 50331651)
  and not cf.bot_management.verified_bot ))
 ```
 
+**BM-06 browser-only alternative · Log only.** To reduce event volume, replace the second branch of the combined rule above with this expression. Keep the first branch for account takeover signals. A residential proxy match alone does not establish abuse.
+
+```text
+(http.host eq "login.example.com"
+ and http.request.method eq "GET"
+ and http.request.uri.path in {"/login" "/register" "/forgot-password"}
+ and not cf.bot_management.verified_bot
+ and not cf.bot_management.static_resource
+ and any(cf.bot_management.detection_ids[*] eq 50331651))
+```
+
 ### BM-05 · Scraping and enumeration
 
 **Log, then consider Managed Challenge.** Requires Bot Management. Use only for confirmed public HTML pages.
@@ -257,6 +268,12 @@ BM-08 uses the IP-05 expression above. For a single **Log** view of all six dete
 ```text
 any(cf.bot_management.detection_ids[*] in {201326592 201326593 201326598 50331648 50331649 50331651})
 ```
+
+| Signal | Detection IDs in the Log filter |
+| --- | --- |
+| [Account takeover](https://developers.cloudflare.com/bots/additional-configurations/detection-ids/account-takeover-detections/) | `201326592` unusual login failures · `201326593` unusual login volume · `201326598` anomaly relative to the zone baseline |
+| [Scraping](https://developers.cloudflare.com/bots/additional-configurations/detection-ids/scraping-detections/) | `50331648` patterns by ASN · `50331649` patterns by JA4 fingerprint |
+| [Proxy networks](https://developers.cloudflare.com/bots/additional-configurations/detection-ids/additional-detections/) | `50331651` residential and similar commercial proxies |
 
 ## Rate limits
 

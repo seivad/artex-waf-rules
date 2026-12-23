@@ -164,6 +164,33 @@ lower(http.request.uri.path) eq "/wp-login.php"
 ip.src.country ne "AU"
 ```
 
+## Login rate limit
+
+**Free and above · Optional**. Use [Create rule → Rate limiting rules](https://developers.cloudflare.com/waf/rate-limiting-rules/create-zone-dashboard/). Free has one rate limiting rule, separate from its five custom rules. Choose a dedicated path and check for an existing limit first.
+
+```text
+http.request.uri.path eq "/login"
+```
+
+| Count by | Example threshold | Action | Duration |
+| --- | --- | --- | --- |
+| IP | 20 requests in 10 seconds | Block | 10 seconds |
+
+This example counts **all** requests to that exact path across proxied hostnames in the zone, including successful logins and page loads. Skip it if unrelated apps share the path. Choose a threshold above healthy peaks, including offices and mobile users sharing an IP. Watch for legitimate 429 responses and disable the rule if sign-ins suffer.
+
+[Plan options](https://developers.cloudflare.com/waf/rate-limiting-rules/) include hostname matching on Pro and above. Business and above can also match the method and count specific response codes. Confirm how your app signals failure before using response counters. See [Enterprise examples](enterprise.md#rate-limits) for separate login, recovery and API limits.
+
+## WAF attack score class
+
+**Business and above · Optional custom rule**. Enable [attack score detection](https://developers.cloudflare.com/ruleset-engine/rules-language/fields/reference/cf.waf.score.class/) and review the attack class in Security Analytics. Replace the hostname and path with a confirmed browser page. Start with Log on Enterprise. Consider Managed Challenge only after checking legitimate matches.
+
+```text
+(http.host eq "www.example.com"
+ and http.request.method eq "GET"
+ and http.request.uri.path eq "/login"
+ and cf.waf.score.class eq "attack")
+```
+
 ## Extended ARTEX and scanner signatures
 
 **Business or Enterprise · UA-01, UA-02**. The [regular expression operator](https://developers.cloudflare.com/ruleset-engine/rules-language/operators/) requires Business or higher. These patterns overlap Rules 1 and 2. On Business, test with Managed Challenge on browser traffic and consider Block only after review. On Enterprise, start with Log or use the [combined observation](enterprise.md#user-agents).

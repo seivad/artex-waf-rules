@@ -31,7 +31,7 @@ Attach the policy. Select **One-time PIN** as the app’s only identity provider
 
 ## 4. Connect and test
 
-- Route the hostname through Cloudflare. For a new dashboard, create the Access app before publishing the route. With Cloudflare Tunnel, enable **Protect with Access** for this app. For an existing proxied site, [validate the Access token at the origin](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/) and restrict direct access.
+- Route the hostname through Cloudflare. For a new dashboard, create the Access app before publishing the route. With Cloudflare Tunnel, enable **Protect with Access** for this app. For an existing proxied site, [validate the Access token at the origin](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/) and [restrict direct access to the origin](origin.md).
 - Keep an authorised recovery session open. In a private window, visit your dashboard, enter an allowed email and select **Send login code**. Enter the newest six-digit PIN within **10 minutes**. You should reach the dashboard login.
 - In a separate private session, confirm an address outside your domain cannot enter. Keep the dashboard’s own authentication and MFA enabled. Email PIN alone is a single factor.
 
