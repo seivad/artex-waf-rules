@@ -19,7 +19,9 @@ In [Security rules](https://dash.cloudflare.com/?to=/:account/:zone/security/sec
 
 ## See which rules fired
 
-[Verify WAF actions](verification.md) in the dashboard or run the [read-only Python report](tools/waf_report.py). See each hostname, security product, rule name, ID and action together. Separate [framework and scanner observations](enterprise.md#separate-framework-and-scanner-observations) when individual labels matter.
+[Verify WAF actions](verification.md) in the dashboard or use the [private WAF reporting Worker](worker/README.md). See each hostname, security product, rule name, ID and action together. Separate [framework and scanner observations](enterprise.md#separate-framework-and-scanner-observations) when individual labels matter.
+
+[Start with Cloudflare Access](worker/ACCESS.md) before publishing the reporting hostname. The [Wrangler template](worker/wrangler.jsonc) starts with no public routes. Review live Analytics or process local exports in the browser.
 
 ## Security guides
 

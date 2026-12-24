@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAF event review</title>
+<style nonce="__NONCE__">
+*{box-sizing:border-box}body{margin:0;background:#f6f7fa;color:#16223a;font:16px/1.55 system-ui,sans-serif}
+main{width:min(960px,92%);margin:0 auto;padding:5vh 0}header{display:flex;align-items:center;gap:10px;font-size:.8rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+header:before{content:"";width:12px;height:12px;background:#ee7415;border-radius:3px;transform:rotate(45deg)}
+h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.045em;line-height:1.15;margin:26px 0 10px}
+p{margin:0 0 20px;color:#46556a}section{padding:clamp(16px,3vw,30px);background:white;border:1px solid #dbe1e9;border-radius:14px;margin:20px 0}
+.row{display:flex;align-items:end;gap:16px;flex-wrap:wrap}label{font-size:.85rem;font-weight:600;display:block;flex:1 1 160px;min-width:0}
+input,button,select{font:inherit;font-size:.93rem;min-height:44px;border-radius:7px;padding:9px 12px;border:1px solid #abb8c8;color:inherit;background:white}
+input,select{display:block;width:100%;font-weight:400;margin-top:5px}#minutes{max-width:100%}
+button{cursor:pointer;font-weight:600}button:disabled{opacity:.6;cursor:wait}button:hover{border-color:#18499f}
+.primary{background:#154ca6;border-color:#154ca6;color:white}.primary:hover{background:#0f3a84}
+fieldset{display:flex;flex-wrap:wrap;border:0;padding:0;margin:0 0 20px;gap:22px}fieldset label{flex:none;display:flex;align-items:center;gap:8px;font-size:1rem}
+input[type=radio]{min-height:0;width:18px;height:18px;accent-color:#154ca6;margin:0}
+[hidden]{display:none!important}#upload{margin-bottom:12px}#upload input{margin-bottom:8px}
+small,#state{font-size:.87rem;color:#485a74}#state{margin:14px 0 0}#state.error{color:#a62822}
+pre{white-space:pre-wrap;word-break:break-word;font:14px/1.7 ui-monospace,monospace;margin:24px 0 0;border-top:1px solid #dbe1e9;padding-top:18px}
+</style>
+</head>
+<body>
+<main>
+<header>Security operations</header>
+<h1>WAF event review</h1>
+<p>See which rule fired, on which host, and what Cloudflare did.</p>
+<section>
+<form id="report">
+<fieldset aria-label="Data source">
+<label><input type="radio" name="source" value="live" checked>Live analytics</label>
+<label><input type="radio" name="source" value="file">Local export</label>
+</fieldset>
+<div id="upload" hidden>
+<label>Firewall Events JSON or NDJSON<input id="file" type="file" accept=".json,.ndjson,.jsonl" disabled></label>
+<small>Up to 10 MiB. Files are processed in this browser and never uploaded.</small>
+</div>
+<div class="row">
+<label class="live">Window in minutes<input id="minutes" type="number" min="1" max="1440" value="60" required></label>
+<label class="live">End time (UTC, optional)<input id="end" type="datetime-local" step="1"></label>
+<label>Exact hostname (optional)<input id="host" type="text" placeholder="www.example.com" maxlength="253" autocomplete="off"></label>
+<button class="primary" id="run">Run report</button>
+</div>
+<p id="state" role="status">The window ends at the last complete minute. Results may be sampled.</p>
+</form>
+</section>
+<section id="result" hidden>
+<div class="row">
+<label>Security product<select id="service"></select></label>
+<button type="button" id="save">Save text report</button>
+</div>
+<pre id="summary"></pre>
+</section>
+<small>One request can generate multiple events. Log and Skip do not count as mitigations. Keep downloaded reports private.</small>
+</main>
+<script type="module" nonce="__NONCE__">__CLIENT__</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Copy to wrangler.local.jsonc. Use a NEW Worker name in your own account.
+  "name": "private-waf-report",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-24",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Stage with no routes. Only after Access is ready, replace [] with
+  // [{ "pattern": "waf-report.example.com", "custom_domain": true }]
+  "routes": [],
+  "vars": {
+    "APP_HOST": "waf-report.example.com",
+    "TEAM_DOMAIN": "replace-me.cloudflareaccess.com",
+    "ACCESS_AUD": "REPLACE_WITH_APPLICATION_AUD",
+    "CF_ZONE_ID": "REPLACE_WITH_ANALYTICS_ZONE_ID"
+  },
+  // CF_ANALYTICS_TOKEN is a Wrangler secret. Never put it here.
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html", "**/*.client.js"], "fallthrough": true }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false },
+    "traces": { "enabled": true, "head_sampling_rate": 0.01 }
+  }
+}

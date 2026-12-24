@@ -10,32 +10,11 @@ Use [Security Events](https://developers.cloudflare.com/waf/analytics/security-e
 4. Check **Block** and **Managed Challenge** separately. Inspect **Log** for observation-only rules and **Skip** for exception coverage. A challenge issued does not prove failure. Review challenge outcomes and successful user journeys before tightening enforcement.
 5. For a specific incident, select **Export event JSON** on an expanded event. Keep exports private. On supported plans report exports have a 500-event cap and may be sampled. Separate top lists of actions, rules and clients cannot establish which one matched which.
 
-## Read-only text report
+## Read-only Worker report
 
-[tools/waf_report.py](tools/waf_report.py) uses Python 3 (3.9 or later) with no additional packages. Run from the repository root. It never changes security settings.
+[Set up the WAF reporting Worker](worker/README.md) and follow the [Access-first deployment guide](worker/ACCESS.md). The page and API share a single Access application. The Worker validates the signed application token on every request.
 
-**Local files** need no token or network. Use a single flat event, a JSON array or newline-delimited [Firewall Events](https://developers.cloudflare.com/logs/logpush/logpush-job/datasets/zone/firewall_events/) records with Source, Action, RuleID, Description and ClientRequestHost. Include RulesetID if available. The tool accepts both Logpush and GraphQL capitalisation. Use one zone and time range per file. It counts supplied rows without deduplication or sampling adjustments. Chart downloads such as custom-rules totals lack the required event fields.
-
-```sh
-python3 tools/waf_report.py --file events.json
-python3 tools/waf_report.py --file firewall.ndjson --host www.example.com
-```
-
-**Live report** uses the [GraphQL Analytics API](https://developers.cloudflare.com/analytics/graphql-api/tutorials/querying-firewall-events/) for one zone per run. The grouped dataset requires [plan access](https://developers.cloudflare.com/analytics/graphql-api/errors/). Use a scoped [Account → Account Analytics → Read token](https://developers.cloudflare.com/analytics/graphql-api/getting-started/authentication/api-token-auth/) restricted to the resources you need. Set CF_ANALYTICS_TOKEN privately via your secret manager or a hidden prompt. Never put tokens in the command line, repository or support tickets.
-
-For example, in Bash, with your own zone ID and hostname, run
-
-```bash
-export CF_ZONE_ID='replace-with-your-zone-id'
-read -rsp 'Cloudflare Analytics token: ' CF_ANALYTICS_TOKEN
-echo
-export CF_ANALYTICS_TOKEN
-python3 tools/waf_report.py --minutes 360
-python3 tools/waf_report.py --host www.example.com --minutes 15
-unset CF_ANALYTICS_TOKEN
-```
-
-Add `--end 2026-01-01T12:00:00Z` with a **recent** UTC timestamp inside your retention period to reproduce an incident. Start is inclusive and end is exclusive. The default is the last 60 minutes through the last complete minute. Allow for ingestion delays. Cloudflare may estimate counts using adaptive sampling. Shorten the window if the API reports a limit or the tool reaches 1,000 groups.
+Use **Live analytics** to group [Firewall Events](https://developers.cloudflare.com/analytics/graphql-api/tutorials/querying-firewall-events/) by product, rule, hostname and action within one configured zone. Select **Local export** for [Firewall Events JSON or NDJSON](https://developers.cloudflare.com/logs/logpush/logpush-job/datasets/zone/firewall_events/). Files stay in the browser. Save a plain text report for the selected product. Counts may be sampled. Keep hostnames and rule descriptions private.
 
 Example output with fictional data
 

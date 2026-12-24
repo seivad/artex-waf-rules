@@ -1,5 +1,7 @@
 # Protect an admin panel with Cloudflare Access
 
+For the WAF reporting Worker, follow the [dedicated Access and deployment guide](worker/ACCESS.md). It protects the whole hostname including the API.
+
 Protect a dashboard you host at `admin.example.com`. Visitors must enter a **six-digit code** sent to their `@example.com` inbox before they reach the dashboard login. Replace both examples with your own domain.
 
 [Cloudflare Zero Trust Free](https://www.cloudflare.com/plans/zero-trust-services/) includes **up to 50 seats** across your organisation. [One user takes one seat](https://developers.cloudflare.com/cloudflare-one/team-and-resources/users/seat-management/), even across several protected apps.
