@@ -149,6 +149,33 @@ or ( lower(http.user_agent) matches r"\b(?:ffuf|feroxbuster|gobuster|dirbuster|d
 or ( lower(http.user_agent) matches r"^(?:curl|norma|wget|go-http-client|python-requests|python-httpx|python-urllib|libwww-perl|httpie)/" ))
 ```
 
+### Separate framework and scanner observations
+
+Use these two **Log** rules instead of the combined observation if you need separate event names. Place them before enforcement at the same scope. Replace the hostname or constrain the account deployment. Keep approved monitoring and shared HTTP clients out of automatic blocks. Check [which rule fired](verification.md) before changing actions.
+
+**UA-01 · Framework identifiers**
+
+```text
+(http.host eq "www.example.com"
+ and (lower(http.user_agent) matches r"\bartex(?:[-/]|verify/|[ )]|$)"
+      or lower(http.user_agent) matches r"\b(?:scopeweaver|spa-api-recon)\b"))
+```
+
+**UA-02 · Scanner identifiers**
+
+```text
+(http.host eq "www.example.com"
+ and (lower(http.user_agent) matches r"\b(?:ffuf|feroxbuster|gobuster|dirbuster|dirsearch|wfuzz|nikto|whatweb|whatwaf|wafw00f|nmap|masscan|zgrab2?|nuclei|shortscan)\b"
+      or lower(http.user_agent) matches r"\b(?:sqlmap|sqlninja|ghauri|commix|fimap|xsstrike|xsser|wpscan|joomscan|droopescan|cmsmap|wprecon|wpprobe)\b"
+      or lower(http.user_agent) matches r"\b(?:arachni|wapiti|w3af|skipfish|webshag|openvas|nessus|acunetix|owasp[ -]zap|burp suite|libwhisker|jbrofuzz)\b"
+      or lower(http.user_agent) matches r"\b(?:dotdotpwn|kadimus|lfisuite|lfimap|graphw00f|graphql-cop|sstimap|tplmap|tinja|nettacker|ironwasp)\b"
+      or starts_with(lower(http.user_agent), "fuzz faster u fool")
+      or lower(http.user_agent) contains "nmap scripting engine"
+      or lower(http.user_agent) contains "projectdiscovery/nuclei"))
+```
+
+A scanner match does not identify the orchestration framework. A single request can match both observations.
+
 ### UA-04 · High-risk automated clients
 
 **Log, then consider Block.** Requires Bot Management · WAF Attack Score. This narrower alternative is included in BM-01 at the same scope.
@@ -274,6 +301,17 @@ any(cf.bot_management.detection_ids[*] in {201326592 201326593 201326598 5033164
 | [Account takeover](https://developers.cloudflare.com/bots/additional-configurations/detection-ids/account-takeover-detections/) | `201326592` unusual login failures · `201326593` unusual login volume · `201326598` anomaly relative to the zone baseline |
 | [Scraping](https://developers.cloudflare.com/bots/additional-configurations/detection-ids/scraping-detections/) | `50331648` patterns by ASN · `50331649` patterns by JA4 fingerprint |
 | [Proxy networks](https://developers.cloudflare.com/bots/additional-configurations/detection-ids/additional-detections/) | `50331651` residential and similar commercial proxies |
+
+### BM-09 · Network anomaly observation
+
+**Log only · Bot Management.** Confirm the [detection ID](https://developers.cloudflare.com/bots/additional-configurations/detection-ids/) and its current label in your zone first. Replace the example ID if your zone reports a different signal. Observe a representative period before making decisions.
+
+```text
+(http.host eq "www.example.com"
+ and any(cf.bot_management.detection_ids[*] eq 50331656))
+```
+
+Compare verified bots, successful user journeys, affected routes and actual actions. Multiple IDs can appear on the same request. An anomaly, a network owner or a shared JA4 fingerprint alone is insufficient evidence to block or identify ARTEX.
 
 ## Rate limits
 

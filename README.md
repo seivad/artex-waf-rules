@@ -17,8 +17,13 @@ In [Security rules](https://dash.cloudflare.com/?to=/:account/:zone/security/sec
 
 **Rules can block legitimate traffic.** Test one change at a time. Review Security Events and check sign-ins, payments and integrations before expanding coverage.
 
+## See which rules fired
+
+[Verify WAF actions](verification.md) in the dashboard or run the [read-only Python report](tools/waf_report.py). See each hostname, security product, rule name, ID and action together. Separate [framework and scanner observations](enterprise.md#separate-framework-and-scanner-observations) when individual labels matter.
+
 ## Security guides
 
+- [Scope a verified search crawler exception](zone-rules.md#optional-exception-for-verified-search-crawlers) to one geographic challenge.
 - [Protect the origin](origin.md) with Cloudflare Tunnel or Authenticated Origin Pulls (AOP) and firewall restrictions.
 - [Configure managed WAF and bot controls](security-settings.md), including OWASP, Precursor, AI Labyrinth and AI crawler policies.
 - [Protect admin panels with Access](access.md) using email codes for up to 50 users free.

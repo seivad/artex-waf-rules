@@ -79,10 +79,13 @@ or ((http.request.uri contains "eyJhbGciOiJub25lI"
 
 **Free and above · Managed Challenge · TD-05**
 
+Both options extend TD-05 with version-independent FFUF checks. Keep this rule separate from Rule 1 so a scanner match has its own event label. A client can set any User-Agent. Check approved testing before enforcement.
+
 Choose **one** version. This first version needs no account list. For TD-06, review the [IP addresses reported by ThreatDefence](reported-ips.md) before expanding the list option below.
 
 ```text
-((lower(http.user_agent) contains "fuzz faster u fool v2.1.0-dev"
+((lower(http.user_agent) contains "fuzz faster u fool"
+ or starts_with(lower(http.user_agent), "ffuf/")
  or lower(http.user_agent) contains "mozilla/5.0 (compatible exploit)"
  or lower(http.user_agent) contains "reconprobe/1.0"
  or lower(http.user_agent) contains "norma/0.4"
@@ -97,7 +100,8 @@ Choose **one** version. This first version needs no account list. For TD-06, rev
 Review [ThreatDefence’s current IP entries](https://github.com/ThreatDefence/agentic-attack-detections/blob/main/waf/cloudflare/ip-list.json) and their review dates. Import only approved, current addresses as a [one-column CSV](https://developers.cloudflare.com/waf/tools/lists/custom-lists/) without a header. To convert a reviewed copy of the JSON array locally, run `jq -r '.[].ip' reviewed.json > approved.csv`. Recheck regularly and remove stale addresses. This rule does not update the list. Shared IPs can affect unrelated users. Skip this version if nobody will maintain the list.
 
 ```text
-((lower(http.user_agent) contains "fuzz faster u fool v2.1.0-dev"
+((lower(http.user_agent) contains "fuzz faster u fool"
+ or starts_with(lower(http.user_agent), "ffuf/")
  or lower(http.user_agent) contains "mozilla/5.0 (compatible exploit)"
  or lower(http.user_agent) contains "reconprobe/1.0"
  or lower(http.user_agent) contains "norma/0.4"
@@ -114,11 +118,9 @@ For broader coverage append these lines to the end of your chosen Rule 2 express
 
 ```text
 or starts_with(lower(http.user_agent), "artex-selfupdate/")
-or starts_with(lower(http.user_agent), "ffuf/")
 or starts_with(lower(http.user_agent), "sqlmap/")
 or starts_with(lower(http.user_agent), "nmap/")
 or starts_with(lower(http.user_agent), "nuclei/")
-or starts_with(lower(http.user_agent), "fuzz faster u fool")
 or lower(http.user_agent) contains "nmap scripting engine"
 or lower(http.user_agent) contains "projectdiscovery/nuclei"
 ```
@@ -163,6 +165,23 @@ lower(http.request.uri.path) eq "/wp-login.php"
 ```text
 ip.src.country ne "AU"
 ```
+
+### Optional exception for verified search crawlers
+
+For a geographic browser challenge, **replace** the country-only example above with the following. Limit the exception to the exact public routes crawlers need. Replace the host, paths and countries. Use only on a browser-only host. This example still challenges requests outside the selected countries on other paths, including login.
+
+```text
+(http.host eq "www.example.com"
+ and not (ip.src.country in {"AU" "NZ"})
+ and not (
+   cf.client.bot
+   and cf.verified_bot_category eq "Search Engine Crawler"
+   and http.request.method in {"GET" "HEAD"}
+   and http.request.uri.path in {"/" "/robots.txt" "/sitemap.xml" "/news"}
+ ))
+```
+
+Only this custom rule changes. Keep managed WAF, login protection, rate limits and other custom rules in effect. Add actual public pages and rendering assets after checking crawler traffic. Never trust a crawler name in the User-Agent alone. If an earlier account rule blocks legitimate crawls, adjust that specific rule at its own scope. [Verified bot categories](https://developers.cloudflare.com/bots/concepts/bot/verified-bots/) · [Check the decision](verification.md)
 
 ## Login rate limit
 

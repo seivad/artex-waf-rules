@@ -2,6 +2,8 @@
 
 ## Find the impact
 
+[Review individual rules and their actions](verification.md) in one time window before changing enforcement.
+
 1. Record the affected hostname, path, method, status, UTC window and a sample Ray ID. Compare traffic with a similar healthy period. Separate browsers, native apps, APIs and monitoring.
 2. Use **Analytics** for overall traffic and **Events** for requests that matched security controls. Dashboard data can be sampled. Compare with CDN, load balancer and application logs to identify which layer returned the error.
 3. Review recent deployments and [Audit Logs](https://dash.cloudflare.com/?to=/:account/audit-log). Check [DNS proxy status](https://dash.cloudflare.com/?to=/:account/:zone/dns/records) and the [origin configuration](origin.md) if application traffic is missing from the expected Cloudflare path.
